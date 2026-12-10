@@ -23,9 +23,8 @@ st.markdown(
     .block-container { padding-top: 1.6rem; padding-bottom: 2rem; max-width: 1200px; }
     .mw-header {
         background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-left: 5px solid #1B4332;
-        border-radius: 8px;
+        border: 1px solid #CBD5E1;
+        border-radius: 6px;
         padding: 1.1rem 1.4rem;
         margin-bottom: 1.1rem;
     }
@@ -34,8 +33,8 @@ st.markdown(
     .mw-meta { font-size: 0.82rem; color: #64748B; margin: 0; }
     .kpi-card {
         background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 8px;
+        border: 1px solid #CBD5E1;
+        border-radius: 6px;
         padding: 0.9rem 1.1rem;
     }
     .kpi-label { font-size: 0.8rem; color: #64748B; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
@@ -110,22 +109,22 @@ with c1:
     )
 with c2:
     st.markdown(
-        f'<div class="kpi-card" style="border-top: 3px solid #B91C1C;"><div class="kpi-label">Isu Ancaman / Degradasi</div>'
-        f'<div class="kpi-val" style="color:#B91C1C;">{n_threat}</div>'
+        f'<div class="kpi-card"><div class="kpi-label">Isu Ancaman / Degradasi</div>'
+        f'<div class="kpi-val">{n_threat}</div>'
         f'<div class="kpi-sub">{pct_threat:.1f}% dari total korpus</div></div>',
         unsafe_allow_html=True,
     )
 with c3:
     st.markdown(
-        f'<div class="kpi-card" style="border-top: 3px solid #15803D;"><div class="kpi-label">Isu Restorasi / Pemulihan</div>'
-        f'<div class="kpi-val" style="color:#15803D;">{n_restor}</div>'
+        f'<div class="kpi-card"><div class="kpi-label">Isu Restorasi / Pemulihan</div>'
+        f'<div class="kpi-val">{n_restor}</div>'
         f'<div class="kpi-sub">{pct_restor:.1f}% dari total korpus</div></div>',
         unsafe_allow_html=True,
     )
 with c4:
     st.markdown(
-        f'<div class="kpi-card" style="border-top: 3px solid #1B4332;"><div class="kpi-label">Akurasi Uji (Linear SVM)</div>'
-        f'<div class="kpi-val" style="color:#1B4332;">{metrics["svm"]["accuracy"]}%</div>'
+        f'<div class="kpi-card"><div class="kpi-label">Akurasi Uji (Linear SVM)</div>'
+        f'<div class="kpi-val">{metrics["svm"]["accuracy"]}%</div>'
         f'<div class="kpi-sub">5-Fold CV: {metrics["cv_5fold_accuracy"]}% (Target &ge; 85%)</div></div>',
         unsafe_allow_html=True,
     )
