@@ -1,0 +1,38 @@
+{
+  "total_raw_scraped": 433,
+  "total_curated": 309,
+  "train_size": 247,
+  "test_size": 62,
+  "class_distribution": {
+    "Restorasi (0)": 218,
+    "Ancaman (1)": 91
+  },
+  "portals": {
+    "Detik.com": 167,
+    "Antara News": 142
+  },
+  "best_svm_C": 0.5,
+  "cv_5fold_accuracy": 89.62,
+  "mnb": {
+    "accuracy": 87.1,
+    "precision_threat": 91.67,
+    "recall_threat": 61.11,
+    "f1_threat": 73.33,
+    "precision_macro": 88.83,
+    "f1_macro": 82.41
+  },
+  "svm": {
+    "accuracy": 98.39,
+    "precision_threat": 94.74,
+    "recall_threat": 100.0,
+    "f1_threat": 97.3,
+    "precision_macro": 97.37,
+    "f1_macro": 98.07
+  },
+  "confusion_matrix": {
+    "tn": 43,
+    "fp": 1,
+    "fn": 0,
+    "tp": 18
+  }
+}
