@@ -5,6 +5,7 @@ import re
 import altair as alt
 import numpy as np
 import pandas as pd
+import pydeck as pdk
 import streamlit as st
 from Sastrawi.Stemmer.StemmerFactory import StemmerFactory
 from Sastrawi.StopWordRemover.StopWordRemoverFactory import StopWordRemoverFactory
@@ -141,8 +142,68 @@ tab1, tab2, tab3, tab4 = st.tabs([
 with tab1:
     col_l, col_r = st.columns([1.35, 1])
     with col_l:
-        st.subheader("Top 10 Wilayah yang Disebut dalam Berita")
+        st.subheader("Sebaran Wilayah yang Disebut dalam Berita")
+        st.caption("Pin menunjukkan perkiraan pusat wilayah yang disebut di artikel, bukan koordinat hutan mangrove yang terverifikasi. Pilih pin untuk melihat berita terkait.")
+        region_coords = {
+            "Aceh": (4.6951, 96.7494), "Sumatera Utara": (2.1154, 99.5451),
+            "Sumatera Barat": (-0.7399, 100.8000), "Riau": (0.2933, 101.7068),
+            "Kepulauan Riau": (3.9457, 108.1429), "Jambi": (-1.6101, 103.6131),
+            "Sumatera Selatan": (-3.3194, 104.9147), "Bangka Belitung": (-2.7411, 106.4406),
+            "Bengkulu": (-3.5778, 102.3464), "Lampung": (-4.5586, 105.4068),
+            "Banten": (-6.4058, 106.0640), "Jakarta": (-6.2088, 106.8456),
+            "Jawa Barat": (-6.9039, 107.6186), "Jawa Tengah": (-7.1500, 110.1403),
+            "Yogyakarta": (-7.7956, 110.3695), "Jawa Timur": (-7.5361, 112.2384),
+            "Bali": (-8.4095, 115.1889), "Nusa Tenggara Barat": (-8.6529, 117.3616),
+            "NTB": (-8.6529, 117.3616), "Nusa Tenggara Timur": (-8.6574, 121.0794),
+            "NTT": (-8.6574, 121.0794), "Kalimantan Barat": (-0.2788, 111.4753),
+            "Kalimantan Tengah": (-1.6815, 113.3824), "Kalimantan Selatan": (-3.0926, 115.2838),
+            "Kalimantan Timur": (0.5387, 116.4194), "Kalimantan Utara": (3.0731, 116.0414),
+            "Sulawesi Utara": (0.6247, 123.9750), "Sulawesi Tengah": (-1.4300, 121.4456),
+            "Sulawesi Selatan": (-3.6688, 119.9741), "Sulawesi Tenggara": (-4.1449, 122.1746),
+            "Gorontalo": (0.6999, 122.4467), "Sulawesi Barat": (-2.8441, 119.2321),
+            "Maluku": (-3.2385, 130.1453), "Maluku Utara": (1.5709, 127.8088),
+            "Papua": (-4.2699, 138.0804), "Papua Barat": (-1.3361, 133.1747),
+            "Papua Barat Daya": (-1.1127, 132.2484), "Papua Tengah": (-3.1456, 136.0311),
+            "Papua Pegunungan": (-4.0000, 139.5000), "Papua Selatan": (-7.5000, 139.5000),
+            "Surabaya": (-7.2575, 112.7521), "Semarang": (-6.9667, 110.4167),
+            "Denpasar": (-8.6705, 115.2126), "Makassar": (-5.1477, 119.4327),
+            "Pekanbaru": (0.5071, 101.4478), "Bandung": (-6.9175, 107.6191),
+        }
+        map_data = df[df["region"].isin(region_coords)].groupby("region").size().reset_index(name="artikel")
+        map_data["lat"] = map_data["region"].map(lambda x: region_coords[x][0])
+        map_data["lon"] = map_data["region"].map(lambda x: region_coords[x][1])
+        if not map_data.empty:
+            layer = pdk.Layer(
+                "ScatterplotLayer", data=map_data, get_position="[lon, lat]",
+                get_radius="artikel * 1800 + 18000", radius_min_pixels=6, radius_max_pixels=30,
+                get_fill_color=[27, 67, 50, 175], get_line_color=[255, 255, 255, 220],
+                line_width_min_pixels=1, stroked=True, pickable=True, auto_highlight=True,
+            )
+            view = pdk.ViewState(latitude=-2.4, longitude=117.5, zoom=3.2, min_zoom=2, max_zoom=9)
+            deck = pdk.Deck(layers=[layer], initial_view_state=view, tooltip={"text": "{region}\n{artikel} artikel\nKlik untuk melihat daftar berita"}, map_style="light")
+            selected = st.pydeck_chart(deck, use_container_width=True, on_select="rerun", selection_mode="single-object")
+            picked = None
+            try:
+                objs = selected.selection.objects.get("ScatterplotLayer", [])
+                if objs:
+                    picked = objs[0].get("region")
+            except (AttributeError, TypeError):
+                picked = None
+            region_options = ["Pilih wilayah…"] + sorted(map_data["region"].tolist())
+            default_idx = region_options.index(picked) if picked in region_options else 0
+            chosen = st.selectbox("Atau pilih wilayah", region_options, index=default_idx, key="map_region")
+            active_region = picked or (chosen if chosen != "Pilih wilayah…" else None)
+            if active_region:
+                related = df[df["region"] == active_region]
+                st.markdown(f"**{active_region} — {len(related)} artikel terkait**")
+                for _, article in related.head(12).iterrows():
+                    st.markdown(f"- [{article['title']}]({article['url']}) · {article['label_name']} · {article['portal']}")
+                if len(related) > 12:
+                    st.caption("Menampilkan 12 artikel pertama; gunakan tab Feed Berita untuk mencari seluruh artikel.")
+        else:
+            st.info("Belum ada berita dengan wilayah yang dikenali.")
         reg_df = df[df["region"] != "Nasional / Lainnya"]
+        st.caption("Grafik jumlah artikel per wilayah")
         top_regs = reg_df["region"].value_counts().head(10).index.tolist()
         reg_grouped = (
             reg_df[reg_df["region"].isin(top_regs)]
